@@ -1,0 +1,56 @@
+trigger:
+- main
+
+stages:
+- stage: Build
+  displayName: 'Build Stage'
+  jobs:
+  - job: Build
+    pool:
+      name: iaac
+    steps:
+    # Install dependencies
+    - task: Npm@1
+      inputs:
+        command: 'install'
+
+    # Run Vite build
+    - task: Npm@1
+      inputs:
+        command: 'custom'
+        customCommand: 'run build'
+
+    # Publish entire folder including server.js
+    - task: PublishBuildArtifacts@1
+      inputs:
+        PathtoPublish: '$(Build.SourcesDirectory)'
+        ArtifactName: 'amphprd'
+        publishLocation: 'Container'
+
+- stage: Deploy
+  displayName: 'Deploy Stage'
+  dependsOn: Build
+  jobs:
+  - job: Deploy
+    pool:
+      name: iaac
+    steps:
+    # Download the artifact
+    - task: DownloadBuildArtifacts@1
+      inputs:
+        buildType: 'current'
+        downloadType: 'single'
+        artifactName: 'amphprd'
+        downloadPath: '$(System.ArtifactsDirectory)'
+
+    # Deploy to Azure Linux Node App Service
+    - task: AzureRmWebAppDeployment@5
+      inputs:
+        ConnectionType: 'AzureRM'
+        azureSubscription: 'Azure Sponsorship(caee0367-f3bc-47a2-a0fd-115cf64a0428)'
+        appType: 'webAppLinux'
+        WebAppName: 'amphprd'
+        packageForLinux: '$(System.ArtifactsDirectory)/amphprd'
+        RuntimeStack: 'NODE|22-lts'
+        DeploymentTypeLinux: 'oneDeploy'
+      displayName: 'Deploy React/Vite SPA with Node Server'
