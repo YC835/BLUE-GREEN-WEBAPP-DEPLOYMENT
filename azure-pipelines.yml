@@ -9,6 +9,11 @@ stages:
     pool:
       name: iaac
     steps:
+    - task: NodeTool@0
+      inputs:
+        versionSpec: '22.x'      # Node 22 LTS
+      displayName: 'Install Node.js'
+
     # Install dependencies
     - task: Npm@1
       inputs:
