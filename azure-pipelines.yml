@@ -27,15 +27,16 @@ stages:
 
     - script: |
         mkdir -p build
-        cp dist build/
-        cp server build/
+        cp -r dist build/
+        cp -r server build/
         cp package.json build/
-      displayName: 'Move dist into build folder'
+      displayName: 'Move dist and server directories into build folder'
+
 
     - task: Npm@1
       inputs:
         command: 'publish'
-        workingDir: './'
+        workingDir: './build'
         publishRegistry: 'useFeed'
         publishFeed: '2a998d2a-201d-4619-9274-341869798040/371ef82c-940d-4a84-a5d9-69c3066ccb94'
 
