@@ -29,7 +29,7 @@ stages:
         mkdir -p build
         cp dist build/
         cp server build/
-        cp package.json build/package.json
+        cp package.json build/
       displayName: 'Move dist into build folder'
 
     - task: Npm@1
