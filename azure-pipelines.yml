@@ -25,19 +25,21 @@ stages:
         command: 'custom'
         customCommand: 'run build'
 
-    # - script: |
-    #     mkdir -p build
-    #     cp dist build/
-    #     cp server build/
-    #     cp package.json build/package.json
-    #   displayName: 'Move dist into build folder'
-
+    - script: |
+        mkdir -p build
+        cp dist build/
+        cp server build/
+        cp package.json build/package.json
+      displayName: 'Move dist into build folder'
 
     - task: Npm@1
       inputs:
         command: 'publish'
-        publishRegistry: 'useFeed'        
+        workingDir: './build'
+        publishRegistry: 'useFeed'
         publishFeed: '2a998d2a-201d-4619-9274-341869798040/371ef82c-940d-4a84-a5d9-69c3066ccb94'
+
+    
 
     # # Publish entire folder including server.js
     # - task: PublishBuildArtifacts@1
