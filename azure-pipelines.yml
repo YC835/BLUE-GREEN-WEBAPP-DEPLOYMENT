@@ -25,12 +25,27 @@ stages:
         command: 'custom'
         customCommand: 'run build'
 
-    # Publish entire folder including server.js
-    - task: PublishBuildArtifacts@1
+    - script: |
+        mkdir -p build
+        cp dist build/
+        cp server build/
+        cp package.json build/
+      displayName: 'Move dist into build folder'
+
+
+    - task: Npm@1
       inputs:
-        PathtoPublish: '$(Build.SourcesDirectory)'
-        ArtifactName: 'amphprd'
-        publishLocation: 'Container'
+        command: 'publish'
+        publishRegistry: 'useFeed'
+        workingDir: 'build'
+        publishFeed: '2a998d2a-201d-4619-9274-341869798040/371ef82c-940d-4a84-a5d9-69c3066ccb94'
+
+    # # Publish entire folder including server.js
+    # - task: PublishBuildArtifacts@1
+    #   inputs:
+    #     PathtoPublish: '$(Build.SourcesDirectory)'
+    #     ArtifactName: 'amphprd'
+    #     publishLocation: 'Container'
 
 # - stage: Deploy
 #   displayName: 'Deploy Stage'
